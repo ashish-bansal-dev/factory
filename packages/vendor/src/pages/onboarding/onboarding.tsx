@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
 import { OnboardingWizard } from "@components/onboarding-wizard";
+import { getAuthToken } from "@lib/client";
 
 const ONBOARDING_EMAIL_KEY = "mercur_onboarding_email";
 
@@ -19,8 +20,11 @@ export const Onboarding = () => {
   const email =
     stateEmail || sessionStorage.getItem(ONBOARDING_EMAIL_KEY) || "";
 
-  if (!email) {
-    return <Navigate to="/login" replace />;
+  if (!email || !getAuthToken()) {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem(ONBOARDING_EMAIL_KEY);
+    }
+    return <Navigate to="/register" replace />;
   }
 
   return <OnboardingWizard memberEmail={email} />;

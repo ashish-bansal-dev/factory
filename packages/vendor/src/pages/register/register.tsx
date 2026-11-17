@@ -12,6 +12,7 @@ import { Form } from "@components/common/form"
 import AvatarBox from "@components/common/logo-box/avatar-box"
 import { AuthLayout } from "@components/layout/auth-layout"
 import { useFeatureFlags, useSignUpWithEmailPass } from "@hooks/api"
+import { getAuthToken } from "@lib/client"
 import {
   REGISTER_DRAFT_KEY,
   getStoredRegisterDraft,
@@ -271,8 +272,14 @@ const Root = ({ children }: { children?: ReactNode }) => {
       ? sessionStorage.getItem("mercur_onboarding_email")
       : null
 
-  if (onboardingEmail) {
+  const token = typeof window !== "undefined" ? getAuthToken() : null
+
+  if (onboardingEmail && token) {
     return <Navigate to="/onboarding" replace />
+  }
+
+  if (onboardingEmail && !token && typeof window !== "undefined") {
+    sessionStorage.removeItem("mercur_onboarding_email")
   }
 
   return (

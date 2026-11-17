@@ -455,6 +455,28 @@ medusaIntegrationTestRunner({
           expect(sellerIdsB).toContain(sellerB.id)
           expect(sellerIdsB).not.toContain(sellerA.id)
         })
+
+        it("should return empty list for unregistered member (onboarding actorless session)", async () => {
+          const registerResponse = await api.post(
+            `/auth/member/emailpass/register`,
+            {
+              email: "unregistered-test@example.com",
+              password: "secretpassword123",
+            }
+          )
+          expect(registerResponse.status).toEqual(200)
+          const token = registerResponse.data.token
+
+          const response = await api.get(`/vendor/sellers`, {
+            headers: {
+              authorization: `Bearer ${token}`,
+            },
+          })
+
+          expect(response.status).toEqual(200)
+          expect(response.data.seller_members).toEqual([])
+          expect(response.data.count).toEqual(0)
+        })
       })
 
       describe("GET /vendor/sellers/:id", () => {

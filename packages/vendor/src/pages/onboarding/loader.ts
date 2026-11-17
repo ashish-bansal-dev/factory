@@ -1,3 +1,4 @@
+import { getAuthToken } from "../../lib/client";
 import {
   retrieveActiveStore,
   storeQueryKeys,
@@ -10,6 +11,9 @@ const storeDetailQuery = () => ({
 });
 
 export const onboardingLoader = async () => {
+  if (!getAuthToken()) {
+    return null;
+  }
   const query = storeDetailQuery();
 
   return queryClient.ensureQueryData(query);
