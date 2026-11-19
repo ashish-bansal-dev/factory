@@ -1,23 +1,25 @@
-import { Suspense } from "react"
 import { headers as nextHeaders } from "next/headers"
 
-import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { getSellerByHandle } from "@lib/data/seller"
-
-import PaginatedProducts from "./paginated-products"
+import { getRegion } from "@lib/data/regions"
+import { listCategories } from "@lib/data/categories"
+import { listBrands } from "@lib/data/brand"
+import { listProducts, ProductQueryParams } from "@lib/data/products"
+import { sortProducts } from "@lib/util/sort-products"
+import CatalogPageClient from "./catalog-page-client"
 
 const StoreTemplate = async ({
   sortBy,
-  page,
+  categoryId,
+  brandId,
   countryCode,
 }: {
   sortBy?: SortOptions
-  page?: string
+  categoryId?: string
+  brandId?: string
   countryCode: string
 }) => {
-  const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
 
   let sellerName = ""
@@ -33,31 +35,78 @@ const StoreTemplate = async ({
     }
   } catch {}
 
-  const pageTitle = sellerName ? `${sellerName} Wholesale Showroom` : "FactoryTribe Wholesale Catalog"
+  const pageTitle = sellerName
+    ? `${sellerName} Wholesale Showroom`
+    : "FactoryTribe Wholesale Catalog"
+
+  const region = await getRegion(countryCode)
+  if (!region) {
+    return null
+  }
+
+  const [categories, { brands }] = await Promise.all([
+    listCategories({ limit: 100 }).catch(() => []),
+    listBrands({ limit: 100 }).catch(() => ({ brands: [] })),
+  ])
+
+  const queryParams: ProductQueryParams = {
+    limit: 24,
+  }
+
+  if (categoryId) {
+    queryParams.category_id = [categoryId]
+  }
+
+  if (brandId) {
+    queryParams.brand_id = brandId
+  }
+
+  const { response } = await listProducts({
+    pageParam: 1,
+    queryParams,
+    countryCode,
+  })
+
+  const sortedInitialProducts = sortProducts(response.products, sort)
 
   return (
     <div
       className="flex flex-col py-8 content-container font-sans"
       data-testid="category-container"
     >
-      {/* Sidebar filters commented out for clean browse-first wholesale catalog */}
-      {/* <RefinementList sortBy={sort} /> */}
       <div className="w-full">
+        {/* Editorial Page Header */}
         <div className="mb-6 pb-4 border-b border-stone-200">
-          <h1 className="font-serif text-3xl font-bold text-charcoal-900 tracking-tight" data-testid="store-page-title">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-terracotta-600 bg-terracotta-50 px-2.5 py-0.5 rounded-full border border-terracotta-100">
+              Direct Wholesale
+            </span>
+            <span className="text-xs text-stone-400">•</span>
+            <span className="text-xs text-stone-500 font-medium">B2B Pack Orders Only</span>
+          </div>
+          <h1
+            className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 tracking-tight"
+            data-testid="store-page-title"
+          >
             {pageTitle}
           </h1>
-          <p className="text-xs text-stone-500 mt-1">
-            Verified Indian apparel manufacturers • Net wholesale pack pricing • Pan-India shipping
+          <p className="text-xs sm:text-sm text-stone-500 mt-1 max-w-2xl leading-relaxed">
+            Verified Indian apparel manufacturers • Net wholesale pack pricing • Fast Pan-India dispatch
           </p>
         </div>
-        <Suspense fallback={<SkeletonProductGrid />}>
-          <PaginatedProducts
-            sortBy={sort}
-            page={pageNumber}
-            countryCode={countryCode}
-          />
-        </Suspense>
+
+        {/* Client-Driven Infinite Scroll & Faceted Filters */}
+        <CatalogPageClient
+          initialProducts={sortedInitialProducts}
+          initialCount={response.count}
+          categories={categories}
+          brands={brands}
+          region={region}
+          countryCode={countryCode}
+          sortBy={sort}
+          categoryId={categoryId}
+          brandId={brandId}
+        />
       </div>
     </div>
   )

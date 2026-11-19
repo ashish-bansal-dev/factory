@@ -35,8 +35,8 @@ export const listProducts = async ({
   }
 
   const limit = queryParams?.limit || 12
-  const _pageParam = Math.max(pageParam, 1)
-  const offset = _pageParam === 1 ? 0 : (_pageParam - 1) * limit
+  const normalizedPage = Math.max(pageParam, 1)
+  const offset = normalizedPage === 1 ? 0 : (normalizedPage - 1) * limit
 
   let region: HttpTypes.StoreRegion | undefined | null
 
@@ -68,6 +68,13 @@ export const listProducts = async ({
     fields:
       "*variants.calculated_price,+variants.inventory_quantity,*variants.images,+metadata,+tags,",
     ...queryParams,
+  }
+
+  if (
+    Array.isArray(effectiveQueryParams.category_id) &&
+    effectiveQueryParams.category_id.length === 1
+  ) {
+    effectiveQueryParams.category_id = effectiveQueryParams.category_id[0]
   }
 
   const headers: Record<string, string> = {

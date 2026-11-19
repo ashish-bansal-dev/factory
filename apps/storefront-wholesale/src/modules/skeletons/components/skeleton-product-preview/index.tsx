@@ -1,12 +1,17 @@
-import { Container } from "@medusajs/ui"
+import React from "react"
 
 const SkeletonProductPreview = () => {
   return (
-    <div className="animate-pulse">
-      <Container className="aspect-[9/16] w-full bg-gray-100 bg-ui-bg-subtle" />
-      <div className="flex justify-between text-base-regular mt-2">
-        <div className="w-2/5 h-6 bg-gray-100"></div>
-        <div className="w-1/5 h-6 bg-gray-100"></div>
+    <div className="animate-pulse rounded-xl bg-white border border-stone-200 overflow-hidden flex flex-col justify-between">
+      <div className="aspect-[4/5] w-full bg-stone-100" />
+      <div className="p-3 flex flex-col gap-2">
+        <div className="w-1/3 h-3 bg-stone-200 rounded" />
+        <div className="w-full h-4 bg-stone-100 rounded" />
+        <div className="pt-2 border-t border-stone-100 flex justify-between items-center">
+          <div className="w-1/2 h-4 bg-stone-200 rounded" />
+          <div className="w-1/4 h-3 bg-stone-100 rounded" />
+        </div>
+        <div className="w-full h-7 bg-stone-100 rounded-lg mt-1" />
       </div>
     </div>
   )

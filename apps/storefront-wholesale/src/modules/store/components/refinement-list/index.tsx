@@ -15,7 +15,6 @@ const RefinementList = ({ sortBy, 'data-testid': dataTestId }: RefinementListPro
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const [selectedMov, setSelectedMov] = useState<string | null>(searchParams.get("mov"))
   const [selectedMargin, setSelectedMargin] = useState<string | null>(searchParams.get("margin"))
 
   const createQueryString = useCallback(
@@ -30,13 +29,6 @@ const RefinementList = ({ sortBy, 'data-testid': dataTestId }: RefinementListPro
     },
     [searchParams]
   )
-
-  const handleMovChange = (mov: string) => {
-    const nextVal = selectedMov === mov ? null : mov
-    setSelectedMov(nextVal)
-    const query = createQueryString("mov", nextVal)
-    router.push(`${pathname}?${query}`)
-  }
 
   const handleMarginChange = (margin: string) => {
     const nextVal = selectedMargin === margin ? null : margin
@@ -58,33 +50,6 @@ const RefinementList = ({ sortBy, 'data-testid': dataTestId }: RefinementListPro
           Sort By
         </span>
         <SortProducts sortBy={sortBy} setQueryParams={setQueryParams} data-testid={dataTestId} />
-      </div>
-
-      {/* Minimum Order Value (MOV) Filter (Indian Market) */}
-      <div className="p-4 rounded-xl border border-stone-200 bg-white shadow-xs">
-        <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 block mb-3">
-          Minimum Order (MOV)
-        </span>
-        <div className="flex flex-col gap-2 text-xs">
-          {[
-            { label: "Under ₹10,000", val: "10000" },
-            { label: "₹10,000 – ₹25,000", val: "25000" },
-            { label: "₹25,000 – ₹50,000", val: "50000" },
-          ].map((item) => (
-            <label
-              key={item.val}
-              className="flex items-center gap-2.5 text-stone-700 hover:text-charcoal-900 cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={selectedMov === item.val}
-                onChange={() => handleMovChange(item.val)}
-                className="w-4 h-4 rounded border-stone-300 text-charcoal-900 focus:ring-terracotta-500"
-              />
-              <span>{item.label}</span>
-            </label>
-          ))}
-        </div>
       </div>
 
       {/* Margin Filter */}

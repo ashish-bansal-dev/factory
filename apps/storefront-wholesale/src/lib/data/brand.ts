@@ -11,6 +11,7 @@ export interface BrandDTO {
   banner?: string | null
   website_url?: string | null
   status?: string
+  created_at?: string
   metadata?: Record<string, any> | null
   sellers?: Array<{ id: string; name: string; handle: string; logo?: string }>
   products?: Array<{ id: string; title: string; handle: string; thumbnail?: string }>
