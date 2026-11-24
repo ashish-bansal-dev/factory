@@ -1,98 +1,109 @@
 import React from "react"
+import Image from "next/image"
+import { HttpTypes } from "@medusajs/types"
+import { BrandDTO } from "@lib/data/brand"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
-export default function Hero() {
+interface HeroProps {
+  products?: HttpTypes.StoreProduct[]
+  brands?: BrandDTO[]
+}
+
+export default function Hero({ products = [], brands = [] }: HeroProps) {
+  const visualProducts = products
+    .filter((p) => p.thumbnail || p.images?.[0]?.url)
+    .slice(0, 4)
+
+  const fallbackBrands = brands
+    .filter((b) => b.banner || b.logo)
+    .slice(0, Math.max(0, 4 - visualProducts.length))
+
   return (
-    <div className="relative border-b border-stone-200 bg-sand-50/60 overflow-hidden font-sans">
-      {/* Subtle texture / gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-sand-100/30 to-sand-100/60 pointer-events-none" />
+    <section className="relative border-b border-stone-200 bg-sand-50/70 overflow-hidden font-sans">
+      <div className="content-container py-8 sm:py-10 lg:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center">
+          {/* Editorial Copy */}
+          <div className="md:col-span-6 lg:col-span-5 text-center md:text-left">
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-charcoal-900 tracking-tight leading-[1.15]">
+              Curated wholesale for{" "}
+              <span className="italic">modern retail.</span>
+            </h1>
 
-      <div className="content-container relative py-16 sm:py-24 lg:py-28 flex flex-col items-center text-center">
-        {/* Editorial Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-50 border border-forest-700/20 text-forest-800 text-xs font-semibold uppercase tracking-wider mb-6">
-          <span className="w-2 h-2 rounded-full bg-forest-700 inline-block animate-pulse" />
-          Autumn / Winter 2026 Wholesale Collections Now Live
-        </div>
+            <p className="text-sm sm:text-base text-stone-600 mt-3 mb-6 max-w-md mx-auto md:mx-0">
+              Discover independent brands and the latest wholesale arrivals.
+            </p>
 
-        {/* Serif Headline */}
-        <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-charcoal-900 tracking-tight max-w-4xl leading-[1.15] mb-6">
-          The curated B2B marketplace for <span className="italic font-normal">independent retail boutiques</span> and modern fashion brands.
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-base sm:text-lg text-stone-600 max-w-2xl font-normal leading-relaxed mb-10">
-          Source directly from verified apparel manufacturers and independent labels.
-          Enjoy low minimum orders, guaranteed bundle pack margins, and 60-day payment terms.
-        </p>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-          <LocalizedClientLink
-            href="/store"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-charcoal-900 text-white font-medium text-sm hover:bg-stone-800 transition shadow-sm text-center"
-          >
-            Explore Wholesale Catalog
-          </LocalizedClientLink>
-
-          <LocalizedClientLink
-            href="/account"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white border border-stone-300 text-charcoal-900 font-medium text-sm hover:bg-sand-50 transition text-center"
-          >
-            Register for Wholesale Pricing
-          </LocalizedClientLink>
-        </div>
-
-        {/* Trust Badges / Stats Bar (Faire-style) */}
-        <div className="mt-16 pt-10 border-t border-stone-200/80 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 w-full max-w-4xl text-left">
-          <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wider font-semibold text-stone-400 mb-1">
-              Minimum Orders
-            </span>
-            <span className="font-serif text-xl sm:text-2xl font-bold text-charcoal-900">
-              From ₹1000
-            </span>
-            <span className="text-xs text-stone-500 mt-0.5">
-              Low barrier opening orders
-            </span>
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+              <LocalizedClientLink
+                href="/store"
+                className="px-6 py-2.5 rounded-full bg-charcoal-900 text-white font-medium text-sm hover:bg-stone-800 transition shadow-sm"
+              >
+                Explore Catalog
+              </LocalizedClientLink>
+              <LocalizedClientLink
+                href="/brands"
+                className="px-6 py-2.5 rounded-full bg-white border border-stone-300 text-charcoal-900 font-medium text-sm hover:bg-sand-100 transition"
+              >
+                Browse Brands
+              </LocalizedClientLink>
+            </div>
           </div>
 
-          <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wider font-semibold text-stone-400 mb-1">
-              Retail Margins
-            </span>
-            <span className="font-serif text-xl sm:text-2xl font-bold text-charcoal-900">
-              55% – 70%
-            </span>
-            <span className="text-xs text-stone-500 mt-0.5">
-              High-margin wholesale packs
-            </span>
-          </div>
+          {/* Visual-First Product Mosaic */}
+          {(visualProducts.length > 0 || fallbackBrands.length > 0) && (
+            <div className="md:col-span-6 lg:col-span-7">
+              <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+                {visualProducts.map((product) => {
+                  const imageSrc =
+                    product.thumbnail || product.images?.[0]?.url || ""
+                  return (
+                    <LocalizedClientLink
+                      key={product.id}
+                      href={`/products/${product.handle}`}
+                      className="group relative aspect-[3/4] rounded-xl overflow-hidden bg-sand-100 border border-stone-200/80 shadow-xs"
+                    >
+                      <Image
+                        src={imageSrc}
+                        alt={product.title}
+                        fill
+                        sizes="(max-width: 768px) 25vw, 15vw"
+                        className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-charcoal-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                        <span className="text-[11px] font-medium text-white line-clamp-1">
+                          {product.title}
+                        </span>
+                      </div>
+                    </LocalizedClientLink>
+                  )
+                })}
 
-          <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wider font-semibold text-stone-400 mb-1">
-              Payment Terms
-            </span>
-            <span className="font-serif text-xl sm:text-2xl font-bold text-charcoal-900">
-              Net 60 Terms
-            </span>
-            <span className="text-xs text-stone-500 mt-0.5">
-              Buy now, pay 60 days later
-            </span>
-          </div>
-
-          <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wider font-semibold text-stone-400 mb-1">
-              Direct Sourcing
-            </span>
-            <span className="font-serif text-xl sm:text-2xl font-bold text-charcoal-900">
-              Verified Makers
-            </span>
-            <span className="text-xs text-stone-500 mt-0.5">
-              Zero middlemen markups
-            </span>
-          </div>
+                {fallbackBrands.map((brand) => {
+                  const brandImg = brand.banner || brand.logo || ""
+                  return (
+                    <LocalizedClientLink
+                      key={brand.id}
+                      href={`/brands/${brand.handle}`}
+                      className="group relative aspect-[3/4] rounded-xl overflow-hidden bg-sand-100 border border-stone-200/80 shadow-xs"
+                    >
+                      <img
+                        src={brandImg}
+                        alt={brand.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-charcoal-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-2">
+                        <span className="text-[11px] font-medium text-white line-clamp-1">
+                          {brand.name}
+                        </span>
+                      </div>
+                    </LocalizedClientLink>
+                  )
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+    </section>
   )
 }

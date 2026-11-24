@@ -3,13 +3,15 @@ import { headers } from "next/headers"
 
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import LatestProducts from "@modules/home/components/trending-products"
 import WholesaleDiscovery from "@modules/home/components/wholesale-discovery"
 import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
-import { listSellers, getTenantSeller } from "@lib/data/seller"
+import { getTenantSeller } from "@lib/data/seller"
 import { listBrands } from "@lib/data/brand"
 import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
+import { sortProducts } from "@lib/util/sort-products"
 import SellerStorefrontClient from "@modules/sellers/templates/seller-storefront-client"
 
 export const metadata: Metadata = {
@@ -67,28 +69,38 @@ export default async function Home(props: {
   }
 
   // --- CENTRAL MARKETPLACE HUB MODE ---
-  const [{ collections }, { sellers }, { brands }, categories] = await Promise.all([
-    listCollections({ fields: "id, handle, title" }).catch(() => ({ collections: [] })),
-    listSellers({ limit: 6 }).catch(() => ({ sellers: [] })),
-    listBrands({ limit: 12 }).catch(() => ({ brands: [] })),
-    listCategories({ limit: 8 }).catch(() => []),
-  ])
+  const [{ collections }, { brands }, { response: productResponse }] =
+    await Promise.all([
+      listCollections({ fields: "id, handle, title" }).catch(() => ({
+        collections: [],
+      })),
+      listBrands({ limit: 8 }).catch(() => ({ brands: [] })),
+      listProducts({
+        countryCode,
+        pageParam: 1,
+        queryParams: { limit: 8, order: "-created_at" },
+      }).catch(() => ({ response: { products: [], count: 0 } })),
+    ])
+
+  const latestProducts = sortProducts(
+    productResponse.products || [],
+    "created_at"
+  )
 
   return (
-    <>
-      <Hero />
+    <div className="bg-linen">
+      <Hero products={latestProducts} brands={brands} />
+
       <div className="content-container">
-        {/* Interactive Wholesale Discovery Section */}
-        <WholesaleDiscovery sellers={sellers} brands={brands} categories={categories} />
+        <WholesaleDiscovery brands={brands} />
+        <LatestProducts products={latestProducts} region={region} />
       </div>
 
       {collections && collections.length > 0 && (
-        <div className="py-12">
-          <ul className="flex flex-col gap-x-6">
-            <FeaturedProducts collections={collections} region={region} />
-          </ul>
-        </div>
+        <ul className="flex flex-col">
+          <FeaturedProducts collections={collections} region={region} />
+        </ul>
       )}
-    </>
+    </div>
   )
 }
