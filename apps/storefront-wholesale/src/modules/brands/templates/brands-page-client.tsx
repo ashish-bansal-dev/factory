@@ -2,10 +2,10 @@
 
 import React, { useMemo, useState } from "react"
 import { BrandDTO } from "@lib/data/brand"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useInfiniteItems } from "@lib/hooks/use-infinite-items"
 import { fetchBrandsPage } from "@lib/actions/brand-actions"
 import InfiniteScrollSentinel from "@modules/store/components/infinite-scroll-sentinel"
+import BrandCard from "@modules/brands/components/brand-card"
 
 interface BrandsPageClientProps {
   initialBrands: BrandDTO[]
@@ -170,39 +170,9 @@ export default function BrandsPageClient({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {displayedBrands.map((brand) => (
-            <LocalizedClientLink
-              key={brand.id}
-              href={`/brands/${brand.handle}`}
-              className="group border border-stone-200 rounded-2xl p-5 flex flex-col items-center text-center hover:border-charcoal-900 hover:shadow-md transition bg-white"
-            >
-              <div className="w-20 h-20 rounded-2xl bg-sand-50 flex items-center justify-center mb-4 overflow-hidden p-2 border border-stone-100 group-hover:scale-105 transition-transform">
-                {brand.logo ? (
-                  <img
-                    src={brand.logo}
-                    alt={brand.name}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                ) : (
-                  <span className="font-serif font-bold text-xl text-stone-600">
-                    {brand.name.slice(0, 2).toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <h3 className="font-serif text-sm sm:text-base font-bold text-charcoal-900 group-hover:text-terracotta-600 transition line-clamp-1 mb-1">
-                {brand.name}
-              </h3>
-              {brand.description ? (
-                <p className="text-[11px] text-stone-500 line-clamp-2 leading-relaxed">
-                  {brand.description}
-                </p>
-              ) : (
-                <span className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
-                  Wholesale Line
-                </span>
-              )}
-            </LocalizedClientLink>
+            <BrandCard key={brand.id} brand={brand} />
           ))}
         </div>
       )}
