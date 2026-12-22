@@ -2,13 +2,32 @@ import { BrandDTO, BrandStatus } from "@mercurjs/types"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { Badge } from "@medusajs/ui"
 import { ArrowUpRightOnBox } from "@medusajs/icons"
 import { Thumbnail } from "../../../components/common/thumbnail"
 import { TextCell } from "../../../components/table/table-cells/common/text-cell"
 import { DateCell } from "../../../components/table/table-cells/common/date-cell"
+import { StatusCell } from "../../../components/table/table-cells/common/status-cell"
+import { PlaceholderCell } from "../../../components/table/table-cells/common/placeholder-cell"
 
 const columnHelper = createColumnHelper<BrandDTO>()
+
+const getBrandStatus = (
+  status?: BrandStatus | string
+): { color: "green" | "orange" | "red" | "grey"; label: string } => {
+  if (status === BrandStatus.APPROVED) {
+    return { color: "green", label: "Approved" }
+  }
+  if (status === BrandStatus.PENDING_APPROVAL) {
+    return { color: "orange", label: "Pending approval" }
+  }
+  if (status === BrandStatus.REJECTED) {
+    return { color: "red", label: "Rejected" }
+  }
+  return {
+    color: "grey",
+    label: status ? status.replace(/_/g, " ") : "Unknown",
+  }
+}
 
 export const useBrandTableColumns = () => {
   const { t } = useTranslation()
@@ -17,83 +36,47 @@ export const useBrandTableColumns = () => {
     () => [
       columnHelper.accessor("name", {
         header: t("fields.name"),
-        cell: ({ getValue, row }) => {
-          const thumbnailSrc = row.original.logo ?? null
-          const description = row.original.description
-
-          return (
-            <div className="flex size-full items-center gap-x-3 overflow-hidden py-1">
-              <Thumbnail src={thumbnailSrc} size="base" />
-              <div className="flex flex-col overflow-hidden">
-                <span className="truncate font-medium text-ui-fg-base text-sm">
-                  {getValue()}
-                </span>
-                {description && (
-                  <span className="truncate text-xs text-ui-fg-subtle max-w-[240px]">
-                    {description}
-                  </span>
-                )}
-              </div>
+        cell: ({ getValue, row }) => (
+          <div className="flex h-full w-full max-w-[250px] items-center gap-x-3 overflow-hidden">
+            <div className="w-fit flex-shrink-0">
+              <Thumbnail src={row.original.logo ?? null} size="small" />
             </div>
-          )
-        },
+            <span className="truncate">{getValue()}</span>
+          </div>
+        ),
       }),
       columnHelper.accessor("handle", {
         header: t("fields.handle"),
         cell: ({ getValue }) => {
           const handle = getValue()
-          return (
-            <span className="font-mono text-xs text-ui-fg-subtle">
-              {handle ? `/${handle}` : "-"}
-            </span>
-          )
+          if (!handle) {
+            return <PlaceholderCell />
+          }
+          return <TextCell text={`/${handle}`} />
         },
       }),
       columnHelper.accessor("status", {
         header: t("fields.status"),
         cell: ({ getValue }) => {
-          const status = getValue()
-          const color =
-            status === BrandStatus.APPROVED
-              ? "green"
-              : status === BrandStatus.PENDING_APPROVAL
-              ? "orange"
-              : "red"
-
-          return (
-            <Badge size="2xsmall" color={color} className="capitalize">
-              {status?.replace(/_/g, " ")}
-            </Badge>
-          )
+          const { color, label } = getBrandStatus(getValue())
+          return <StatusCell color={color}>{label}</StatusCell>
         },
       }),
       columnHelper.accessor("products", {
-        header: "Products",
-        cell: ({ getValue }) => {
-          const count = getValue()?.length ?? 0
-          return (
-            <TextCell
-              text={count > 0 ? `${count} product${count > 1 ? "s" : ""}` : "0 products"}
-            />
-          )
-        },
+        header: t("products.domain"),
+        cell: ({ getValue }) => <TextCell text={String(getValue()?.length ?? 0)} />,
       }),
       columnHelper.accessor("sellers", {
         header: "Sellers",
-        cell: ({ getValue }) => {
-          const count = getValue()?.length ?? 0
-          return (
-            <TextCell
-              text={count > 0 ? `${count} seller${count > 1 ? "s" : ""}` : "0 sellers"}
-            />
-          )
-        },
+        cell: ({ getValue }) => <TextCell text={String(getValue()?.length ?? 0)} />,
       }),
       columnHelper.accessor("website_url", {
         header: t("fields.website"),
         cell: ({ getValue }) => {
           const url = getValue()
-          if (!url) return <TextCell text="-" />
+          if (!url) {
+            return <PlaceholderCell />
+          }
 
           return (
             <a
@@ -101,9 +84,11 @@ export const useBrandTableColumns = () => {
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-x-1 text-xs text-ui-fg-interactive hover:underline"
+              className="txt-compact-small inline-flex items-center gap-x-1 text-ui-fg-interactive hover:underline"
             >
-              <span className="truncate max-w-[140px]">{url.replace(/^https?:\/\//, "")}</span>
+              <span className="max-w-[140px] truncate">
+                {url.replace(/^https?:\/\//, "")}
+              </span>
               <ArrowUpRightOnBox className="size-3 shrink-0" />
             </a>
           )

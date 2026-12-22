@@ -6,9 +6,10 @@ import {
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
-import { sdk } from "../../lib/client";
+import { fetchQuery, sdk } from "../../lib/client";
 import { queryClient } from "../../lib/query-client";
 import { queryKeysFactory } from "../../lib/query-key-factory";
+import { productsQueryKeys } from "./products";
 import {
   AdminBrandListResponse,
   AdminBrandResponse,
@@ -160,6 +161,32 @@ export const useDeleteBrand = (
       queryClient.invalidateQueries({
         queryKey: brandsQueryKeys.detail(id),
       });
+      options?.onSuccess?.(data, variables, context);
+    },
+    ...options,
+  });
+};
+
+export const useManageBrandProducts = (
+  id: string,
+  options?: UseMutationOptions<
+    AdminBrandResponse,
+    Error,
+    { add?: string[]; remove?: string[] }
+  >,
+) => {
+  return useMutation({
+    mutationFn: (payload) =>
+      fetchQuery(`/admin/brands/${id}/products`, {
+        method: "POST",
+        body: payload,
+      }),
+    onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: brandsQueryKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: brandsQueryKeys.detail(id),
+      });
+      queryClient.invalidateQueries({ queryKey: productsQueryKeys.lists() });
       options?.onSuccess?.(data, variables, context);
     },
     ...options,

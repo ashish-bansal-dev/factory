@@ -527,6 +527,7 @@ export type Routes = {
         brands: typeof import("../src/api/admin/brands/route") & {
             $id: typeof import("../src/api/admin/brands/[id]/route") & {
                 approve: typeof import("../src/api/admin/brands/[id]/approve/route");
+                products: typeof import("../src/api/admin/brands/[id]/products/route");
                 reject: typeof import("../src/api/admin/brands/[id]/reject/route");
                 sellers: typeof import("../src/api/admin/brands/[id]/sellers/route");
             };

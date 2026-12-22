@@ -6,6 +6,7 @@ import { adminBrandQueryConfig } from "./query-config"
 import {
   AdminCreateBrand,
   AdminGetBrandsParams,
+  AdminManageBrandProducts,
   AdminManageBrandSellers,
   AdminUpdateBrand,
 } from "./validators"
@@ -66,6 +67,14 @@ export const adminBrandsMiddlewares: MiddlewareRoute[] = [
     middlewares: [
       validateAndTransformQuery(AdminGetBrandsParams, adminBrandQueryConfig.retrieve),
       validateAndTransformBody(AdminManageBrandSellers),
+    ],
+  },
+  {
+    method: ["POST"],
+    matcher: "/admin/brands/:id/products",
+    middlewares: [
+      validateAndTransformQuery(AdminGetBrandsParams, adminBrandQueryConfig.retrieve),
+      validateAndTransformBody(AdminManageBrandProducts),
     ],
   },
   {

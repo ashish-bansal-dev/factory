@@ -67,9 +67,13 @@ export const BrandListDataTable = () => {
         { key: "updated_at", label: t("fields.updatedAt") },
       ]}
       search
+      pagination
       navigateTo={(row) => `/brands/${row.original.id}`}
       queryObject={raw}
       isLoading={isLoading}
+      noRecords={{
+        message: "There are no brands to display.",
+      }}
     />
   )
 }

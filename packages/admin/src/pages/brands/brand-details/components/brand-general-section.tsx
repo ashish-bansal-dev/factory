@@ -1,12 +1,28 @@
 import { BrandDTO, BrandStatus } from "@mercurjs/types"
-import { Badge, Container, Heading, Text, toast, usePrompt } from "@medusajs/ui"
-import { ArrowUpRightOnBox, CheckCircle, PencilSquare, Trash, XCircle } from "@medusajs/icons"
+import {
+  Container,
+  Heading,
+  StatusBadge,
+  toast,
+  usePrompt,
+} from "@medusajs/ui"
+import {
+  ArrowUpRightOnBox,
+  CheckCircle,
+  PencilSquare,
+  Trash,
+  XCircle,
+} from "@medusajs/icons"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import { ActionMenu } from "@components/common/action-menu"
 import { Thumbnail } from "@components/common/thumbnail"
 import { SectionRow } from "@components/common/section"
-import { useApproveBrand, useDeleteBrand, useRejectBrand } from "@hooks/api/brands"
+import {
+  useApproveBrand,
+  useDeleteBrand,
+  useRejectBrand,
+} from "@hooks/api/brands"
 
 export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
   const { t } = useTranslation()
@@ -31,8 +47,10 @@ export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
       await deleteBrand()
       toast.success("Brand deleted successfully")
       navigate("/brands")
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to delete brand"
+      toast.error(message)
     }
   }
 
@@ -40,8 +58,10 @@ export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
     try {
       await approveBrand()
       toast.success(`Brand "${brand.name}" approved successfully`)
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to approve brand"
+      toast.error(message)
     }
   }
 
@@ -58,8 +78,10 @@ export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
     try {
       await rejectBrand()
       toast.success(`Brand "${brand.name}" rejected`)
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to reject brand"
+      toast.error(message)
     }
   }
 
@@ -69,162 +91,69 @@ export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
       ? "green"
       : brand.status === BrandStatus.PENDING_APPROVAL
       ? "orange"
-      : "red"
-
-  const productsCount = brand.products?.length ?? 0
-  const sellersCount = brand.sellers?.length ?? 0
-  const formattedCreated = brand.created_at
-    ? new Date(brand.created_at).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "-"
+      : brand.status === BrandStatus.REJECTED
+      ? "red"
+      : "grey"
 
   return (
-    <Container className="divide-y p-0 overflow-hidden">
-      {/* Brand Hero Cover */}
-      {brand.banner ? (
-        <div className="relative h-44 w-full overflow-hidden bg-ui-bg-subtle">
-          <img
-            src={brand.banner}
-            alt={`${brand.name} banner`}
-            className="size-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-        </div>
-      ) : (
-        <div className="h-28 w-full bg-gradient-to-r from-ui-bg-subtle via-ui-bg-component to-ui-bg-subtle border-b border-ui-border-base relative" />
-      )}
-
-      {/* Brand Header */}
-      <div className="px-6 pb-6 pt-4">
-        <div className="flex items-start justify-between">
-          <div className="flex items-start gap-x-4">
-            <div className="-mt-10 relative shrink-0">
-              <div className="size-20 rounded-xl border-2 border-ui-bg-base bg-ui-bg-base shadow-sm overflow-hidden flex items-center justify-center">
-                <Thumbnail src={brand.logo ?? null} size="large" />
-              </div>
-            </div>
-            <div className="pt-1">
-              <div className="flex items-center gap-x-2.5">
-                <Heading level="h1" className="text-xl font-semibold">
-                  {brand.name}
-                </Heading>
-                <Badge size="2xsmall" color={statusColor} className="capitalize">
-                  {brand.status?.replace(/_/g, " ")}
-                </Badge>
-              </div>
-              <div className="flex items-center gap-x-3 mt-1">
-                <span className="font-mono text-xs text-ui-fg-subtle">
-                  {brand.handle ? `@${brand.handle}` : brand.id}
-                </span>
-                {brand.website_url && (
-                  <>
-                    <span className="text-ui-fg-muted text-xs">•</span>
-                    <a
-                      href={brand.website_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-x-1 text-xs text-ui-fg-interactive hover:underline"
-                    >
-                      {brand.website_url.replace(/^https?:\/\//, "")}
-                      <ArrowUpRightOnBox className="size-3" />
-                    </a>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <ActionMenu
-            groups={[
-              {
-                actions: [
-                  {
-                    icon: <PencilSquare />,
-                    label: t("actions.edit"),
-                    onClick: () => navigate(`/brands/${brand.id}/edit`),
-                  },
-                  ...(isPending
-                    ? [
-                        {
-                          icon: <CheckCircle className="text-ui-fg-interactive" />,
-                          label: "Approve Brand",
-                          onClick: handleApprove,
-                        },
-                        {
-                          icon: <XCircle className="text-ui-fg-error" />,
-                          label: "Reject Brand",
-                          onClick: handleReject,
-                        },
-                      ]
-                    : []),
-                ],
-              },
-              {
-                actions: [
-                  {
-                    icon: <Trash />,
-                    label: t("actions.delete"),
-                    onClick: handleDelete,
-                  },
-                ],
-              },
-            ]}
-          />
-        </div>
-
-        {/* Quick Stats Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-ui-border-base">
-          <div className="rounded-lg bg-ui-bg-subtle p-3">
-            <Text size="xsmall" className="text-ui-fg-subtle uppercase tracking-wider font-medium">
-              Products
-            </Text>
-            <Text size="large" weight="plus" className="text-ui-fg-base mt-0.5">
-              {productsCount}
-            </Text>
-          </div>
-          <div className="rounded-lg bg-ui-bg-subtle p-3">
-            <Text size="xsmall" className="text-ui-fg-subtle uppercase tracking-wider font-medium">
-              Sellers
-            </Text>
-            <Text size="large" weight="plus" className="text-ui-fg-base mt-0.5">
-              {sellersCount}
-            </Text>
-          </div>
-          <div className="rounded-lg bg-ui-bg-subtle p-3">
-            <Text size="xsmall" className="text-ui-fg-subtle uppercase tracking-wider font-medium">
-              Status
-            </Text>
-            <Text size="base" weight="plus" className="text-ui-fg-base mt-0.5 capitalize">
-              {brand.status?.replace(/_/g, " ")}
-            </Text>
-          </div>
-          <div className="rounded-lg bg-ui-bg-subtle p-3">
-            <Text size="xsmall" className="text-ui-fg-subtle uppercase tracking-wider font-medium">
-              Created
-            </Text>
-            <Text size="small" weight="plus" className="text-ui-fg-base mt-1">
-              {formattedCreated}
-            </Text>
+    <Container className="divide-y p-0">
+      <div className="flex items-center justify-between gap-4 px-6 py-4">
+        <div className="flex items-center gap-x-3 min-w-0">
+          <Thumbnail src={brand.logo ?? null} size="base" />
+          <div className="flex items-center gap-x-2 min-w-0">
+            <Heading className="truncate">{brand.name}</Heading>
+            <StatusBadge color={statusColor} className="capitalize shrink-0">
+              {brand.status?.replace(/_/g, " ") ?? "Unknown"}
+            </StatusBadge>
           </div>
         </div>
+
+        <ActionMenu
+          groups={[
+            {
+              actions: [
+                {
+                  icon: <PencilSquare />,
+                  label: t("actions.edit"),
+                  to: `/brands/${brand.id}/edit`,
+                },
+                ...(isPending
+                  ? [
+                      {
+                        icon: <CheckCircle className="text-ui-fg-interactive" />,
+                        label: "Approve Brand",
+                        onClick: handleApprove,
+                      },
+                      {
+                        icon: <XCircle className="text-ui-fg-error" />,
+                        label: "Reject Brand",
+                        onClick: handleReject,
+                      },
+                    ]
+                  : []),
+              ],
+            },
+            {
+              actions: [
+                {
+                  icon: <Trash />,
+                  label: t("actions.delete"),
+                  onClick: handleDelete,
+                },
+              ],
+            },
+          ]}
+        />
       </div>
-
-      {/* Details Rows */}
-      <SectionRow
-        title={t("fields.description")}
-        value={brand.description || "-"}
-      />
 
       <SectionRow
         title={t("fields.handle")}
-        value={
-          <span className="font-mono text-xs text-ui-fg-subtle">
-            {brand.handle ? `/${brand.handle}` : "-"}
-          </span>
-        }
+        value={brand.handle ? `/${brand.handle}` : "-"}
+      />
+
+      <SectionRow
+        title={t("fields.description")}
+        value={brand.description || "-"}
       />
 
       <SectionRow
@@ -237,7 +166,7 @@ export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
               rel="noreferrer"
               className="inline-flex items-center gap-x-1 text-ui-fg-interactive hover:underline"
             >
-              {brand.website_url}
+              {brand.website_url.replace(/^https?:\/\//, "")}
               <ArrowUpRightOnBox className="size-3.5" />
             </a>
           ) : (
@@ -245,6 +174,19 @@ export const BrandGeneralSection = ({ brand }: { brand: BrandDTO }) => {
           )
         }
       />
+
+      {brand.banner && (
+        <SectionRow
+          title="Banner"
+          value={
+            <img
+              src={brand.banner}
+              alt={`${brand.name} banner`}
+              className="h-16 w-28 rounded-md border border-ui-border-base object-cover"
+            />
+          }
+        />
+      )}
     </Container>
   )
 }

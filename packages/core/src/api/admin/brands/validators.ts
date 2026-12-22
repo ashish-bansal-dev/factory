@@ -53,3 +53,9 @@ export const AdminManageBrandSellers = z.object({
   remove: z.array(z.string()).optional(),
 })
 export type AdminManageBrandSellersType = z.infer<typeof AdminManageBrandSellers>
+
+export const AdminManageBrandProducts = z.object({
+  add: z.array(z.string()).optional(),
+  remove: z.array(z.string()).optional(),
+})
+export type AdminManageBrandProductsType = z.infer<typeof AdminManageBrandProducts>

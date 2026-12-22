@@ -1,5 +1,5 @@
 import { BrandDTO, BrandStatus } from "@mercurjs/types"
-import { ArrowUpRightOnBox, CheckCircle, Trash, XCircle, PencilSquare } from "@medusajs/icons"
+import { ArrowUpRightOnBox, CheckCircle, Trash, XCircle, PencilSquare, PlusMini } from "@medusajs/icons"
 import { toast, usePrompt } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
@@ -70,6 +70,11 @@ export const BrandRowActions = ({ brand }: { brand: BrandDTO }) => {
             {
               icon: <ArrowUpRightOnBox />,
               label: "View Details",
+              onClick: () => navigate(`/brands/${brand.id}`),
+            },
+            {
+              icon: <PlusMini />,
+              label: "Assign Products",
               onClick: () => navigate(`/brands/${brand.id}`),
             },
             {
