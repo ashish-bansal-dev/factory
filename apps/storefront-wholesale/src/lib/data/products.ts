@@ -64,6 +64,7 @@ export const listProducts = async ({
   const effectiveQueryParams: ProductQueryParams = {
     limit,
     offset,
+    order: "-created_at",
     region_id: region?.id,
     fields:
       "*variants.calculated_price,+variants.inventory_quantity,*variants.images,+metadata,+tags,",

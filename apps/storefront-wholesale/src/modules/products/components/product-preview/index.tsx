@@ -39,7 +39,6 @@ export default function ProductPreview({
     marginPercent = Math.round(((mrp - unitPrice) / mrp) * 100)
   }
 
-  const seller = (product as any).seller || (product as any).sellers?.[0]
   const brand = (product as any).brand
 
   // Variant & option metadata extraction
@@ -127,16 +126,11 @@ export default function ProductPreview({
         {/* Content Section: High Information Density */}
         <div className="p-2.5 sm:p-3 flex flex-col justify-between flex-1 gap-1.5">
           <div>
-            {/* Maker / Brand Line with Verified Badge */}
+            {/* Brand Line */}
             <div className="flex items-center justify-between gap-1 mb-1">
               <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider truncate">
-                {brand?.name || seller?.name || "Direct Factory"}
+                {brand?.name || "FactoryTribe Verified"}
               </span>
-              {seller?.is_premium && (
-                <span className="text-[9px] font-bold text-forest-700 bg-forest-50 px-1 py-0.2 rounded border border-forest-700/20 shrink-0">
-                  Verified
-                </span>
-              )}
             </div>
 
             {/* Product Title */}

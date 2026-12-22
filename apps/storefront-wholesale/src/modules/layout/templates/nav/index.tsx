@@ -130,12 +130,6 @@ export default async function Nav() {
                 >
                   Brands
                 </LocalizedClientLink>
-                <LocalizedClientLink
-                  href="/sellers"
-                  className="hover:text-terracotta-600 transition"
-                >
-                  Suppliers
-                </LocalizedClientLink>
                 {/* Nested Categories Dropdown */}
                 <NestedCategoriesMenu categories={categories || []} />
               </div>

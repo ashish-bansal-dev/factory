@@ -20,9 +20,16 @@ export async function fetchProductsPage({
   count: number
   nextPage: number | null
 }> {
+  const effectiveQueryParams: ProductQueryParams = {
+    ...queryParams,
+    ...(sortBy === "created_at" && !queryParams?.order
+      ? { order: "-created_at" }
+      : {}),
+  }
+
   const { response, nextPage } = await listProducts({
     pageParam,
-    queryParams,
+    queryParams: effectiveQueryParams,
     countryCode,
   })
 

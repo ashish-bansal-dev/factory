@@ -138,15 +138,6 @@ export default function MobileMenu({
                       <span className="text-stone-400">›</span>
                     </LocalizedClientLink>
 
-                    <LocalizedClientLink
-                      href="/sellers"
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center justify-between p-3 rounded-xl font-medium text-sm text-charcoal-900 hover:bg-sand-50 transition"
-                    >
-                      <span>Suppliers</span>
-                      <span className="text-stone-400">›</span>
-                    </LocalizedClientLink>
-
                     {/* Expandable Nested Categories Accordion */}
                     <div className="rounded-xl border border-stone-200/80 bg-sand-50/40 overflow-hidden">
                       <button

@@ -32,7 +32,6 @@ const SideMenu = ({ regions, locales, currentLocale, isTenant }: SideMenuProps) 
     : {
         Home: "/",
         Store: "/store",
-        Suppliers: "/sellers",
         Brands: "/brands",
         Categories: "/categories",
         Account: "/account",

@@ -51,6 +51,7 @@ const StoreTemplate = async ({
 
   const queryParams: ProductQueryParams = {
     limit: 24,
+    ...(sort === "created_at" ? { order: "-created_at" } : {}),
   }
 
   if (categoryId) {

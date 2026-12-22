@@ -24,8 +24,9 @@ export default function WholesaleConnectActions({
 }: WholesaleConnectActionsProps) {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const sellerPhone = ((seller?.phone || "919782077711").replace(/[^0-9]/g, "")) || "919782077711"
-  const sellerName = seller?.name || "Manufacturer"
+  const adminPhone =
+    (process.env.NEXT_PUBLIC_ADMIN_WHATSAPP_PHONE || "919782077711").replace(/[^0-9]/g, "") ||
+    "919782077711"
 
   const targetVariant = useMemo(() => {
     return (
@@ -39,7 +40,7 @@ export default function WholesaleConnectActions({
   const whatsappText = encodeURIComponent(
     `Hello! I am inquiring about wholesale quotation and availability for "${product.title}"${variantSnippet} on FactoryTribe Wholesale.`
   )
-  const whatsappUrl = `https://wa.me/${sellerPhone}?text=${whatsappText}`
+  const whatsappUrl = `https://wa.me/${adminPhone}?text=${whatsappText}`
 
   return (
     <div className="flex flex-col gap-y-4 font-sans">
@@ -53,7 +54,7 @@ export default function WholesaleConnectActions({
             </h2>
           </div>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Connect directly with {sellerName} for pack orders, customized quantities, and official quotation.
+            Connect directly with FactoryTribe Wholesale Team for pack orders, customized quantities, and official quotation.
           </p>
         </div>
 
@@ -157,7 +158,7 @@ export default function WholesaleConnectActions({
         productTitle={product.title}
         variantId={targetVariant?.id || null}
         sellerId={seller?.id || (product as any).seller_id || null}
-        sellerName={sellerName}
+        sellerName="FactoryTribe Wholesale Team"
         isTenant={isTenant}
       />
     </div>

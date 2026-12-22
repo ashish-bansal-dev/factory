@@ -126,36 +126,6 @@ export default function BrandStorefrontClient({
         </div>
       </div>
 
-      {/* Authorized Wholesale Suppliers */}
-      {authorizedSellers.length > 0 && (
-        <div className="mb-8">
-          <h2 className="font-serif text-lg font-bold text-charcoal-900 mb-3">
-            Authorized Wholesale Sellers for {brand.name}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {authorizedSellers.map((seller) => (
-              <LocalizedClientLink
-                key={seller.id}
-                href={`/sellers/${seller.handle}`}
-                className="border border-stone-200 rounded-xl p-3.5 flex items-center gap-x-3.5 hover:border-charcoal-900 transition bg-white"
-              >
-                <div className="w-10 h-10 rounded-full bg-sand-100 flex items-center justify-center font-bold text-xs text-charcoal-900 overflow-hidden border border-stone-200 flex-shrink-0">
-                  {seller.logo ? (
-                    <img src={seller.logo} alt={seller.name} className="w-full h-full object-cover" />
-                  ) : (
-                    seller.name.slice(0, 2).toUpperCase()
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-charcoal-900 truncate">{seller.name}</p>
-                  <p className="text-[11px] text-terracotta-600 font-medium">View Wholesale Catalog &rarr;</p>
-                </div>
-              </LocalizedClientLink>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Filter and Sort Bar */}
       <CatalogFilterBar
         categories={categories}

@@ -31,8 +31,8 @@ export default function ItemsTemplate({ cart }: ItemsTemplateProps) {
 
     for (const item of items) {
       const seller = (item.variant?.product as any)?.seller || (item as any)?.seller
-      const vendorId = seller?.id || (item.metadata as any)?.seller_id || "direct-factory"
-      const vendorName = seller?.name || (item.metadata as any)?.seller_name || "FactoryTribe Direct Brand"
+      const vendorId = "factorytribe-wholesale"
+      const vendorName = "FactoryTribe Wholesale"
       const mov = Number(seller?.metadata?.minimum_order_value) || Number(seller?.metadata?.mov) || 0
 
       const itemTotal = Number(item.total ?? (item.unit_price * item.quantity))
@@ -72,7 +72,7 @@ export default function ItemsTemplate({ cart }: ItemsTemplateProps) {
           Wholesale Order ({items.length} {items.length === 1 ? "line" : "lines"})
         </h1>
         <span className="text-xs text-stone-500 font-medium">
-          Multi-Vendor Cart
+          Wholesale Cart
         </span>
       </div>
 
@@ -93,13 +93,13 @@ export default function ItemsTemplate({ cart }: ItemsTemplateProps) {
                     {group.vendorName}
                   </h2>
                   <span className="text-[11px] text-stone-500">
-                    Ships in 2-4 business days • Verified Maker
+                    Ships in 2-4 business days • Verified Quality
                   </span>
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="text-xs text-stone-500 block">Vendor Subtotal</span>
+                <span className="text-xs text-stone-500 block">Order Subtotal</span>
                 <span className="font-semibold text-charcoal-900 text-sm">
                   {convertToLocale({
                     amount: group.subtotal,

@@ -235,10 +235,10 @@ export default function CuratedQuoteBasket() {
       >
         <div>
           <span className="font-bold text-sm text-emerald-950 block">
-            Send Curated Interest to Suppliers & Marketplace
+            Send Curated Quote Request to FactoryTribe
           </span>
           <p className="text-xs text-emerald-800 mt-0.5">
-            Fill your store details to send this curated multi-product quote request directly to vendors via WhatsApp.
+            Fill your store details to send this curated multi-product quote request directly to the FactoryTribe Wholesale Team via WhatsApp.
           </p>
         </div>
 
@@ -306,7 +306,7 @@ export default function CuratedQuoteBasket() {
             isLoading={isSubmitting}
             className="w-full sm:w-auto h-10 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2"
           >
-            <span>Send Curated Cart to Suppliers (WhatsApp) →</span>
+            <span>Send Curated Quote Request (WhatsApp) →</span>
           </Button>
         </div>
       </form>

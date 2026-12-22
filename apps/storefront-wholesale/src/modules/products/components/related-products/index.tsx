@@ -85,10 +85,9 @@ export default async function RelatedProducts({
     return null
   }
 
-  const sectionTitle = sellerName ? `More from ${sellerName}` : "Related Wholesale Styles"
-  const sectionSubtitle = sellerName
-    ? `Explore additional manufacturer styles and pack curves from ${sellerName}.`
-    : "Discover complementary wholesale articles and verified manufacturer collections."
+  const sectionTitle = "Related Wholesale Styles"
+  const sectionSubtitle =
+    "Discover complementary wholesale articles and curated FactoryTribe collections."
 
   return (
     <div className="product-page-constraint font-sans">
@@ -104,15 +103,6 @@ export default async function RelatedProducts({
             {sectionSubtitle}
           </p>
         </div>
-
-        {seller?.handle && (
-          <LocalizedClientLink
-            href={`/sellers/${seller.handle}`}
-            className="text-xs font-semibold text-terracotta-600 hover:text-terracotta-700 hover:underline shrink-0"
-          >
-            View Full Vendor Line Sheet &rarr;
-          </LocalizedClientLink>
-        )}
       </div>
 
       {/* Mobile Horizontal Swipe Rail / Desktop Grid */}

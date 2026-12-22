@@ -69,11 +69,6 @@ export default async function Footer() {
                 </LocalizedClientLink>
               </li>
               <li>
-                <LocalizedClientLink href="/sellers" className="hover:text-terracotta-600 transition">
-                  Direct Apparel Mills & Factories
-                </LocalizedClientLink>
-              </li>
-              <li>
                 <LocalizedClientLink href="/store" className="hover:text-terracotta-600 transition">
                   High Margin Deals (60%+ Margin)
                 </LocalizedClientLink>
