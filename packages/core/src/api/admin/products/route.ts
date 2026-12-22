@@ -6,6 +6,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { AdditionalData } from "@medusajs/framework/types"
 import { HttpTypes } from "@mercurjs/types"
 
+import brandProduct from "../../../links/brand-product-link"
 import { createProductsWorkflow } from "../../../workflows/product/workflows/create-products"
 import {
   categorizeProductsVariants,
@@ -31,10 +32,35 @@ export const GET = async (
   }
 
   // `sku` lives on the variant; as a product filter it would hit a column that does not exist.
-  const { sku, ...filters } = req.filterableFields as Record<string, unknown> & { sku?: string }
+  const { sku, has_brand, ...filters } = req.filterableFields as Record<string, unknown> & {
+    sku?: string
+    has_brand?: boolean | string
+  }
   if (sku) {
     const and = (filters.$and as object[] | undefined) ?? []
     filters.$and = [...and, { variants: { sku } }]
+  }
+
+  if (has_brand !== undefined) {
+    const wantBranded = has_brand === true || has_brand === "true"
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: brandLinks } = await query.graph({
+      entity: brandProduct.entryPoint,
+      fields: ["product_id"],
+    })
+    const brandedProductIds = Array.from(
+      new Set(
+        (brandLinks as { product_id?: string | null }[])
+          .map((link) => link.product_id)
+          .filter((id): id is string => Boolean(id))
+      )
+    )
+    const and = (filters.$and as object[] | undefined) ?? []
+    if (wantBranded) {
+      filters.$and = [...and, { id: brandedProductIds.length ? brandedProductIds : ["__none__"] }]
+    } else if (brandedProductIds.length) {
+      filters.$and = [...and, { id: { $nin: brandedProductIds } }]
+    }
   }
 
   const { products, count, estimate_count, offset, limit } = await listProducts<

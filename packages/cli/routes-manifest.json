@@ -6,6 +6,7 @@
   "/admin/brands": "typeof import(\"@mercurjs/core/api/admin/brands/route\")",
   "/admin/brands/:id": "typeof import(\"@mercurjs/core/api/admin/brands/[id]/route\")",
   "/admin/brands/:id/approve": "typeof import(\"@mercurjs/core/api/admin/brands/[id]/approve/route\")",
+  "/admin/brands/:id/products": "typeof import(\"@mercurjs/core/api/admin/brands/[id]/products/route\")",
   "/admin/brands/:id/reject": "typeof import(\"@mercurjs/core/api/admin/brands/[id]/reject/route\")",
   "/admin/brands/:id/sellers": "typeof import(\"@mercurjs/core/api/admin/brands/[id]/sellers/route\")",
   "/admin/campaigns": "typeof import(\"@medusajs/medusa/api/admin/campaigns/route\")",

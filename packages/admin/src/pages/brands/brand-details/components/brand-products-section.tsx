@@ -199,6 +199,7 @@ const AssignProductsModal = ({
   const { products = [], count = 0, isLoading, isError, error } = useProducts(
     {
       ...searchParams,
+      has_brand: "false",
     },
     {
       placeholderData: keepPreviousData,
@@ -208,34 +209,10 @@ const AssignProductsModal = ({
   const columns = useAssignColumns()
   const filters = useProductTableFilters()
 
-  const unassignedProducts = useMemo(
-    () =>
-      (products as unknown as ProductDTO[]).filter(
-        (p) => !assignedIdSet.has(p.id)
-      ),
-    [products, assignedIdSet]
-  )
-
-  const unassignedCount = useMemo(() => {
-    const filteredOnPage = products.length - unassignedProducts.length
-    const hasFilters = Boolean(
-      searchParams.q ||
-        searchParams.status ||
-        searchParams.collection_id ||
-        searchParams.category_id ||
-        searchParams.type_id ||
-        searchParams.tag_id
-    )
-    if (!hasFilters) {
-      return Math.max(0, count - assignedIdSet.size)
-    }
-    return Math.max(0, count - filteredOnPage)
-  }, [count, products.length, unassignedProducts.length, assignedIdSet.size, searchParams])
-
   const { table } = useDataTable({
-    data: unassignedProducts,
+    data: products as unknown as ProductDTO[],
     columns,
-    count: unassignedCount,
+    count,
     pageSize: MODAL_PAGE_SIZE,
     prefix: MODAL_PREFIX,
     getRowId: (row) => row.id,
@@ -299,7 +276,7 @@ const AssignProductsModal = ({
             table={table}
             columns={columns}
             pageSize={MODAL_PAGE_SIZE}
-            count={unassignedCount}
+            count={count}
             queryObject={raw}
             filters={filters}
             orderBy={[
